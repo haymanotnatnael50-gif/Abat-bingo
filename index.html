@@ -1,0 +1,1590 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Abat Bingo</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet"/>
+<style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: linear-gradient(135deg, #3b0d71 0%, #1a0b36 50%, #0d1b3a 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            max-width: 480px;
+            margin: 0 auto;
+            position: relative;
+            overflow-x: hidden;
+            padding-bottom: 78px;
+        }
+
+        /* Top App Bar */
+        .app-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            background: rgba(15, 20, 35, 0.72);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .app-header .left-close { font-size: 20px; color: #ccc; cursor: pointer; }
+        .app-header .title { font-size: 18px; font-weight: 600; color: #fff; }
+        .app-header .right-icons { display: flex; gap: 12px; color: #ccc; font-size: 15px; align-items: center; }
+
+        .auth-pill-btn {
+            background: rgba(59, 130, 246, 0.22);
+            border: 1px solid rgba(59, 130, 246, 0.5);
+            color: #fff;
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* Brand Header */
+        .brand-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .brand-info { display: flex; align-items: center; gap: 12px; }
+
+        .brand-logo {
+            width: 42px;
+            height: 42px;
+            background: #fff;
+            color: #6a1b9a;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 22px;
+        }
+
+        .brand-name { font-size: 20px; font-weight: 700; }
+
+        .rules-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #fff;
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+        }
+
+        /* Welcome Section */
+        .welcome-section { text-align: center; margin: 15px 0 25px; padding: 0 20px; }
+        .welcome-section h1 { font-size: 28px; line-height: 1.3; font-weight: 800; }
+        .welcome-section .highlight { color: #f5a623; }
+
+        /* Stake Card */
+        .stake-card {
+            margin: 0 20px 20px;
+            background: rgba(45, 38, 78, 0.6);
+            border: 1.5px solid rgba(245, 166, 35, 0.4);
+            border-radius: 20px;
+            padding: 25px 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .stake-header {
+            text-align: center;
+            font-size: 17px;
+            font-weight: 600;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .stake-header i { color: #f5a623; font-size: 14px; }
+
+        .play-btn {
+            width: 100%;
+            padding: 16px;
+            border-radius: 14px;
+            border: none;
+            color: #fff;
+            font-size: 18px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            cursor: pointer;
+            margin-bottom: 18px;
+            transition: transform 0.1s, opacity 0.2s;
+        }
+
+        .play-btn:active { transform: scale(0.98); }
+        .play-btn:last-child { margin-bottom: 0; }
+
+        .btn-green {
+            background: linear-gradient(90deg, #00d2a0 0%, #00b894 100%);
+            box-shadow: 0 4px 15px rgba(0, 210, 160, 0.3);
+        }
+
+        .btn-blue {
+            background: linear-gradient(90deg, #00a8ff 0%, #5f27cd 100%);
+            box-shadow: 0 4px 15px rgba(0, 168, 255, 0.3);
+        }
+
+        /* Stats Card */
+        .stats-card {
+            margin: 0 20px;
+            background: rgba(38, 40, 66, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 18px;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .stats-card h2 { font-size: 26px; font-weight: 800; margin-bottom: 5px; }
+        .stats-card p { color: #9baec8; font-size: 14px; }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            max-width: 480px;
+            background: #141829;
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 0;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            z-index: 200;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #7c8ba1;
+            font-size: 11px;
+            gap: 5px;
+            cursor: pointer;
+            padding: 6px 16px;
+            border-radius: 12px;
+            transition: all 0.2s;
+        }
+
+        .nav-item i { font-size: 18px; }
+
+        .nav-item.active {
+            color: #3b82f6;
+            background: rgba(59, 130, 246, 0.12);
+        }
+
+        /* Tab Content Containers */
+        .tab-content { display: none; animation: fadeIn 0.25s ease-in-out; }
+        .tab-content.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .page-title { font-size: 24px; font-weight: 700; padding: 20px 20px 15px; }
+
+        /* History Tab Styles */
+        .history-summary {
+            margin: 0 20px 16px;
+            background: rgba(45, 48, 78, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 18px;
+        }
+
+        .history-summary span { color: #9baec8; font-size: 13px; }
+        .history-summary h2 { font-size: 24px; margin-top: 5px; }
+
+        .history-subtabs {
+            margin: 0 20px 16px;
+            background: rgba(30, 36, 60, 0.8);
+            border-radius: 12px;
+            padding: 4px;
+            display: flex;
+            gap: 4px;
+        }
+
+        .subtab-btn {
+            flex: 1;
+            text-align: center;
+            padding: 9px;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #9baec8;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+        }
+
+        .subtab-btn.active { background: rgba(255, 255, 255, 0.14); color: #fff; }
+
+        .section-subtitle { padding: 0 20px 15px; font-size: 18px; font-weight: 600; }
+
+        .game-card {
+            margin: 0 20px 15px;
+            background: rgba(30, 36, 60, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 16px;
+        }
+
+        .game-card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .game-info-left { display: flex; gap: 12px; align-items: center; }
+
+        .red-circle {
+            width: 32px;
+            height: 32px;
+            background: rgba(220, 53, 69, 0.3);
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .game-id { font-weight: 600; font-size: 15px; margin-bottom: 4px; }
+        .game-date { font-size: 12px; color: #9baec8; display: flex; align-items: center; gap: 5px; }
+
+        .status-lost {
+            background: rgba(220, 53, 69, 0.2);
+            color: #ff6b6b;
+            border: 1px solid rgba(220, 53, 69, 0.4);
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-win {
+            background: rgba(0, 210, 160, 0.2);
+            color: #00d2a0;
+            border: 1px solid rgba(0, 210, 160, 0.4);
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .game-stats-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            padding-top: 12px;
+        }
+
+        .stat-col span { display: block; color: #9baec8; font-size: 12px; margin-bottom: 4px; }
+        .stat-col strong { font-size: 14px; font-weight: 600; }
+
+        .empty-tx-box {
+            margin: 0 20px;
+            background: rgba(25, 32, 56, 0.7);
+            border: 1px dashed rgba(255, 255, 255, 0.2);
+            border-radius: 16px;
+            padding: 28px 18px;
+            text-align: center;
+            color: #9baec8;
+            font-size: 14px;
+        }
+
+        /* Wallet Tab Styles */
+        .wallet-user-card {
+            margin: 0 20px 12px;
+            background: rgba(35, 40, 68, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 14px;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .wallet-user-left { display: flex; align-items: center; gap: 10px; font-size: 15px; }
+
+        .verified-badge {
+            background: rgba(0, 184, 148, 0.15);
+            color: #00d2a0;
+            border: 1px solid rgba(0, 210, 160, 0.3);
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .wallet-toggle {
+            margin: 0 20px 25px;
+            background: rgba(30, 36, 60, 0.8);
+            border-radius: 12px;
+            padding: 4px;
+            display: flex;
+        }
+
+        .toggle-btn {
+            flex: 1;
+            text-align: center;
+            padding: 10px;
+            border-radius: 9px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #9baec8;
+            cursor: pointer;
+        }
+
+        .toggle-btn.active { background: rgba(255, 255, 255, 0.12); color: #fff; }
+
+        .wallet-box {
+            margin: 0 20px 15px;
+            background: rgba(25, 32, 56, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 16px;
+            color: #9baec8;
+        }
+
+        .wallet-box .amount { font-size: 20px; font-weight: 700; color: #fff; }
+        .wallet-box .amount.green { color: #00d2a0; }
+
+        /* Profile Tab Styles */
+        .profile-top { text-align: center; padding: 20px; }
+
+        .avatar-circle {
+            width: 70px;
+            height: 70px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            margin: 0 auto 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: #ccc;
+        }
+
+        .profile-name { font-size: 20px; font-weight: 700; }
+        .profile-name span { color: #e74c3c; font-style: italic; font-size: 16px; margin-left: 5px; }
+        .profile-sub { color: #9baec8; font-size: 13px; margin-top: 4px; }
+
+        .profile-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            padding: 0 20px;
+            margin-top: 15px;
+        }
+
+        .profile-card {
+            background: rgba(30, 38, 64, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            padding: 16px;
+        }
+
+        .profile-card-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #9baec8;
+            font-size: 13px;
+            margin-bottom: 12px;
+        }
+
+        .profile-card h3 { font-size: 20px; font-weight: 700; }
+
+        /* Auth & Data Logger Section */
+        .data-logger-card {
+            margin: 25px 20px 15px;
+            background: rgba(20, 25, 45, 0.85);
+            border: 1px solid rgba(59, 130, 246, 0.4);
+            border-radius: 16px;
+            padding: 20px;
+        }
+
+        .data-logger-card h3 {
+            font-size: 16px;
+            color: #3b82f6;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .auth-tabs {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 14px;
+            background: rgba(255, 255, 255, 0.06);
+            padding: 4px;
+            border-radius: 10px;
+        }
+
+        .auth-tab-btn {
+            flex: 1;
+            padding: 8px;
+            border: none;
+            border-radius: 7px;
+            background: transparent;
+            color: #9baec8;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .auth-tab-btn.active { background: #3b82f6; color: #fff; }
+
+        .form-group { margin-bottom: 12px; }
+        .form-group label { display: block; font-size: 12px; color: #9baec8; margin-bottom: 5px; }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .form-group input:focus, .form-group select:focus { border-color: #3b82f6; }
+
+        .save-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+            border: none;
+            border-radius: 10px;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 8px;
+            transition: opacity 0.2s;
+        }
+
+        .secondary-btn {
+            width: 100%;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 10px;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+
+        .log-preview {
+            margin-top: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            padding: 10px;
+            font-family: monospace;
+            font-size: 11px;
+            color: #00d2a0;
+            max-height: 120px;
+            overflow-y: auto;
+            border: 1px solid rgba(0, 210, 160, 0.2);
+        }
+
+        .settings-title { padding: 25px 20px 12px; font-size: 18px; font-weight: 700; }
+
+        .settings-item {
+            margin: 0 20px;
+            background: rgba(30, 38, 64, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            padding: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .settings-left { display: flex; align-items: center; gap: 12px; font-size: 15px; }
+
+        .switch { position: relative; display: inline-block; width: 46px; height: 24px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #2c354d;
+            transition: .3s;
+            border-radius: 24px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .3s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider { background-color: #00d2a0; }
+        input:checked + .slider:before { transform: translateX(22px); }
+
+        /* Mini Toast Message */
+        .mini-toast {
+            position: fixed;
+            bottom: 84px;
+            left: 50%;
+            transform: translateX(-50%) translateY(12px);
+            background: rgba(15, 23, 42, 0.96);
+            color: #fff;
+            border: 1px solid rgba(245, 166, 35, 0.65);
+            padding: 8px 16px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 600;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.22s ease;
+            z-index: 900;
+            white-space: nowrap;
+        }
+
+        .mini-toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Modal for Bingo Game */
+        .modal {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 500;
+            padding: 20px;
+        }
+
+        .modal.active { display: flex; overflow-y: auto; }
+
+        .modal-content {
+            background: #1c2240;
+            border: 1px solid #3b4778;
+            border-radius: 20px;
+            padding: 25px;
+            text-align: center;
+            max-width: 360px;
+            width: 100%;
+            max-height: 92vh;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-content h2 { margin-bottom: 10px; color: #f5a623; }
+        .modal-content p { color: #9baec8; margin-bottom: 20px; }
+
+        .bingo-ball {
+            width: 70px;
+            height: 70px;
+            background: #fff;
+            color: #1c2240;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            font-weight: 900;
+            box-shadow: 0 0 20px rgba(255,255,255,0.4);
+        }
+
+
+        .bingo-board-wrap {
+            margin: 12px 0 14px;
+            background: rgba(13, 18, 36, 0.9);
+            border: 1px solid rgba(245, 166, 35, 0.35);
+            border-radius: 14px;
+            padding: 12px;
+        }
+        .bingo-board-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+        .bingo-letters {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 5px;
+            margin-bottom: 5px;
+            text-align: center;
+            font-weight: 800;
+            color: #f5a623;
+            font-size: 14px;
+        }
+        .bingo-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 5px;
+        }
+        .bingo-cell {
+            aspect-ratio: 1 / 1;
+            border-radius: 9px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: rgba(255, 255, 255, 0.06);
+            color: #fff;
+            font-weight: 700;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            user-select: none;
+            transition: transform 0.08s, background 0.15s, border-color 0.15s;
+        }
+        .bingo-cell:active { transform: scale(0.94); }
+        .bingo-cell.free {
+            background: rgba(245, 166, 35, 0.22);
+            border-color: rgba(245, 166, 35, 0.6);
+            color: #fbbf24;
+            font-size: 11px;
+        }
+        .bingo-cell.marked {
+            background: linear-gradient(135deg, #00d2a0, #059669);
+            border-color: #00d2a0;
+            color: #06121a;
+            box-shadow: 0 0 12px rgba(0, 210, 160, 0.45);
+        }
+        .bingo-called-strip {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin: 8px 0 12px;
+            min-height: 24px;
+        }
+        .called-chip {
+            background: rgba(59, 130, 246, 0.22);
+            border: 1px solid rgba(59, 130, 246, 0.45);
+            color: #dbeafe;
+            border-radius: 999px;
+            padding: 2px 8px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+        .bingo-actions-row {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        .bingo-claim-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(90deg, #f59e0b, #ea580c);
+            color: #090d16;
+            font-weight: 800;
+            font-size: 15px;
+            cursor: pointer;
+        }
+        .bingo-mini-btn {
+            padding: 8px 10px;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.2);
+            background: rgba(255,255,255,0.08);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+
+        .lobby-box {
+            background: rgba(13, 18, 36, 0.92);
+            border: 1px solid rgba(245, 166, 35, 0.45);
+            border-radius: 14px;
+            padding: 14px;
+            margin: 10px 0 14px;
+            text-align: left;
+        }
+        .lobby-timer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(245, 158, 11, 0.14);
+            border: 1px solid rgba(245, 158, 11, 0.45);
+            border-radius: 10px;
+            padding: 10px 12px;
+            margin-bottom: 12px;
+            font-weight: 800;
+            color: #fbbf24;
+        }
+        .lobby-quick-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+            max-height: 170px;
+            overflow-y: auto;
+            margin-top: 8px;
+        }
+        .cartela-chip-btn {
+            padding: 7px 4px;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.16);
+            background: rgba(255,255,255,0.06);
+            color: #fff;
+            font-size: 11.5px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .cartela-chip-btn.selected {
+            background: linear-gradient(135deg, #00d2a0, #059669);
+            border-color: #00d2a0;
+            color: #06121a;
+        }
+        .winner-banner {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.25), rgba(0, 210, 160, 0.22));
+            border: 1.5px solid #fbbf24;
+            border-radius: 14px;
+            padding: 14px;
+            margin: 10px 0 12px;
+            text-align: center;
+        }
+        .winner-banner h3 {
+            color: #fbbf24;
+            font-size: 18px;
+            margin-bottom: 6px;
+        }
+        .winner-pattern-badge {
+            display: inline-block;
+            background: rgba(0, 210, 160, 0.2);
+            border: 1px solid rgba(0, 210, 160, 0.65);
+            color: #6ee7b7;
+            font-size: 12px;
+            font-weight: 800;
+            padding: 4px 12px;
+            border-radius: 999px;
+            margin-bottom: 10px;
+        }
+        .winner-card-showcase {
+            background: rgba(13, 18, 36, 0.96);
+            border: 1.5px solid rgba(251, 191, 36, 0.75);
+            border-radius: 14px;
+            padding: 10px;
+            margin: 10px auto;
+            max-width: 270px;
+            box-shadow: 0 0 24px rgba(245, 158, 11, 0.22);
+        }
+        .winner-card-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            font-weight: 800;
+            color: #fbbf24;
+            margin-bottom: 6px;
+        }
+        .bingo-cell.win-line {
+            background: linear-gradient(135deg, #fbbf24, #f59e0b) !important;
+            border-color: #fef08a !important;
+            color: #090d16 !important;
+            box-shadow: 0 0 12px rgba(251, 191, 36, 0.85) !important;
+            transform: scale(1.04);
+        }
+
+
+        .cartela-range-tabs {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+            margin: 10px 0 10px;
+        }
+        .cartela-range-btn {
+            padding: 7px 4px;
+            border-radius: 9px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: rgba(255, 255, 255, 0.06);
+            color: #cbd5e1;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .cartela-range-btn.active {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            border-color: #60a5fa;
+            color: #fff;
+        }
+        .cartela-tile-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 6px;
+            max-height: 215px;
+            overflow-y: auto;
+            padding: 4px 2px;
+        }
+        .cartela-tile-btn {
+            aspect-ratio: 1 / 1;
+            border-radius: 10px;
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            background: rgba(30, 41, 68, 0.9);
+            color: #f8fafc;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.08s, background 0.15s, border-color 0.15s;
+        }
+        .cartela-tile-btn:active { transform: scale(0.93); }
+        .cartela-tile-btn.selected {
+            background: linear-gradient(135deg, #00d2a0, #059669);
+            border-color: #34d399;
+            color: #06121a;
+            box-shadow: 0 0 10px rgba(0, 210, 160, 0.35);
+        }
+        .held-cartelas-bar {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 6px;
+            margin-top: 8px;
+        }
+        .held-cartelas-bar.single-card {
+            grid-template-columns: 1fr;
+            max-width: 190px;
+            margin: 8px auto 0;
+        }
+        .lobby-mini-cartela {
+            background: rgba(13, 18, 36, 0.95);
+            border: 1px solid rgba(0, 210, 160, 0.5);
+            border-radius: 9px;
+            padding: 5px;
+            text-align: center;
+        }
+        .lobby-mini-cartela-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 10px;
+            font-weight: 700;
+            color: #34d399;
+            margin-bottom: 3px;
+        }
+        .lobby-mini-remove {
+            border: none;
+            background: rgba(239, 68, 68, 0.22);
+            color: #fca5a5;
+            border-radius: 5px;
+            padding: 0 5px;
+            font-size: 10px;
+            font-weight: 800;
+            cursor: pointer;
+            line-height: 1.4;
+        }
+        .lobby-mini-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 2px;
+        }
+        .lobby-mini-cell {
+            aspect-ratio: 1 / 1;
+            border-radius: 3px;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: #e2e8f0;
+            font-size: 7.5px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .lobby-mini-cell.free {
+            background: rgba(245, 166, 35, 0.22);
+            color: #fbbf24;
+            font-size: 6.2px;
+        }
+
+
+        .lobby-timer-wrap {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background: linear-gradient(135deg, rgba(16, 37, 66, 0.92), rgba(20, 29, 54, 0.95));
+            border: 1px solid rgba(0, 210, 160, 0.35);
+            border-radius: 14px;
+            padding: 12px 14px;
+            margin-bottom: 12px;
+        }
+        .lobby-timer-ring {
+            position: relative;
+            width: 68px;
+            height: 68px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: rgba(8, 16, 32, 0.85);
+            box-shadow: 0 0 18px rgba(0, 210, 160, 0.25), inset 0 0 10px rgba(0, 210, 160, 0.15);
+        }
+        .lobby-timer-ring::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            padding: 4px;
+            background: conic-gradient(#00d2a0 0deg, #3b82f6 160deg, rgba(255,255,255,0.08) 260deg, #00d2a0 360deg);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            animation: spinTimerRing 1.6s linear infinite;
+        }
+        @keyframes spinTimerRing {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .lobby-timer-ring span {
+            position: relative;
+            z-index: 2;
+            font-size: 16px;
+            font-weight: 800;
+            color: #fff;
+            letter-spacing: 0.5px;
+        }
+        .lobby-timer-meta {
+            flex: 1;
+            text-align: left;
+        }
+        .lobby-timer-meta .t-title {
+            font-size: 14px;
+            font-weight: 800;
+            color: #fbbf24;
+            margin-bottom: 3px;
+        }
+        .lobby-timer-meta .t-sub {
+            font-size: 11.5px;
+            color: #9baec8;
+        }
+        .multi-cartelas-wrap {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .modal-content.live-mode {
+            max-width: 450px !important;
+            padding: 10px 12px !important;
+        }
+        #bingo-live-phase {
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            padding-bottom: 6px;
+        }
+        .bingo-actions-row {
+            position: sticky;
+            bottom: 0;
+            z-index: 30;
+            background: #1c2240;
+            padding-top: 8px;
+            padding-bottom: 2px;
+            border-top: 1px solid rgba(255,255,255,0.12);
+            flex-shrink: 0;
+        }
+        .live-top-bar {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            background: #1c2240;
+            padding-bottom: 6px;
+            border-bottom: 1px solid rgba(255,255,255,0.12);
+        }
+        .multi-cartelas-wrap {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 6px;
+            margin-top: 6px;
+            max-height: 52vh;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            padding-right: 2px;
+        }
+        .multi-cartelas-wrap.single-card {
+            grid-template-columns: 1fr;
+            max-width: 260px;
+            margin: 6px auto 0;
+        }
+        .multi-cartelas-wrap.grid-4 {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 6px;
+        }
+        .multi-cartela-card {
+            background: rgba(13, 18, 36, 0.95);
+            border: 1px solid rgba(245, 166, 35, 0.42);
+            border-radius: 10px;
+            padding: 5px;
+        }
+        .multi-cartela-card .bingo-letters {
+            font-size: 9.5px;
+            gap: 2px;
+            margin-bottom: 2px;
+        }
+        .multi-cartela-card .bingo-grid {
+            gap: 2px;
+        }
+        .multi-cartela-card .bingo-cell {
+            font-size: 9px;
+            border-radius: 4px;
+        }
+        .multi-cartela-card .bingo-cell.free {
+            font-size: 7.2px;
+        }
+        .no-cartela-notice {
+            margin-top: 10px;
+            background: rgba(239, 68, 68, 0.14);
+            border: 1px solid rgba(248, 113, 113, 0.45);
+            color: #fecaca;
+            border-radius: 12px;
+            padding: 16px 12px;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 700;
+        }
+        .called-bottom-panel {
+            margin-top: 10px;
+            background: rgba(13, 18, 36, 0.88);
+            border: 1px solid rgba(59, 130, 246, 0.35);
+            border-radius: 12px;
+            padding: 10px;
+            text-align: left;
+        }
+        .called-bottom-label {
+            font-size: 11.5px;
+            color: #9baec8;
+            font-weight: 700;
+            margin-bottom: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .close-modal-btn {
+            background: #3b82f6;
+            color: #fff;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+        }
+    
+        .action-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.85);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 600;
+            padding: 18px;
+        }
+        .action-modal.active { display: flex; }
+        .action-modal-box {
+            background: #171d36;
+            border: 1px solid rgba(245, 166, 35, 0.45);
+            border-radius: 18px;
+            padding: 20px;
+            width: 100%;
+            max-width: 420px;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+        .action-modal-box h3 { color: #f5a623; margin-bottom: 12px; font-size: 17px; }
+        .bank-grid-mini {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            margin: 10px 0 14px;
+            font-size: 11.5px;
+        }
+        .bank-chip {
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 8px;
+            padding: 7px 8px;
+            color: #e2e8f0;
+        }
+        .bank-chip strong { color: #00d2a0; display: block; font-size: 10.5px; }
+
+    </style>
+</head>
+<body>
+<!-- Top Bar -->
+<div class="app-header">
+<div class="left-close"><i class="fa-solid fa-xmark"></i></div>
+<div class="title" id="header-brand-title" style="cursor:pointer;user-select:none;">Abat Bingo</div>
+<div class="right-icons">
+<button class="auth-pill-btn" id="header-auth-btn" onclick="openProfileAuth()"><i class="fa-brands fa-telegram"></i> Share Telegram</button>
+<i class="fa-solid fa-ellipsis-vertical"></i>
+</div>
+</div>
+<!-- ==================== GAME TAB ==================== -->
+<div class="tab-content active" id="tab-game">
+<div class="brand-bar">
+<div class="brand-info">
+<div class="brand-logo" id="home-brand-logo">A</div>
+<div class="brand-name" id="home-brand-name">Abat Bingo</div>
+</div>
+<button class="rules-btn" onclick="toast('2+ ተጫዋች ሲኖር ይጀምራል · መስመር ቀድሞ የሞላ ያሸንፋል · ሽልማት 80%')">
+<i class="fa-regular fa-circle-question"></i> Rules
+            </button>
+</div>
+<div class="welcome-section">
+<h1 id="welcome-brand-heading">Welcome to <span class="highlight" id="welcome-brand-highlight">Abat Bingo</span></h1>
+</div>
+<div class="stake-card">
+<div class="stake-header">
+<i class="fa-solid fa-play"></i> Choose Your Stake
+            </div>
+<button class="play-btn btn-green" onclick="startGame(10)">
+<i class="fa-solid fa-play"></i> Play 10
+            </button>
+<button class="play-btn btn-blue" onclick="startGame(20)">
+<i class="fa-solid fa-play"></i> Play 20
+            </button>
+</div>
+<div class="stats-card">
+<h2 id="active-players-count">0</h2>
+<p>በዚህ ዙር ያሉ ተጫዋቾች</p>
+</div>
+</div>
+<!-- ==================== HISTORY TAB ==================== -->
+<div class="tab-content" id="tab-history">
+<div class="page-title">Game History</div>
+<div class="history-summary">
+<span>Total Games</span>
+<h2 id="total-games-count">0</h2>
+</div>
+
+<div id="history-games-view">
+<div class="section-subtitle">Recent Games</div>
+<div id="history-list"></div>
+</div>
+
+</div>
+<!-- ==================== WALLET TAB ==================== -->
+<div class="tab-content" id="tab-wallet">
+<div class="page-title" style="display:flex; justify-content:space-between; align-items:center;">
+<span>Wallet</span>
+
+</div>
+<div class="wallet-user-card">
+<div class="wallet-user-left">
+<i class="fa-regular fa-user" style="color:#9baec8;"></i>
+<span id="wallet-phone-display">Not Registered</span>
+</div>
+<div class="verified-badge">
+<i class="fa-regular fa-circle-check"></i> Telegram
+            </div>
+</div>
+
+<div style="display:flex;gap:8px;margin:0 20px 14px;">
+<button class="save-btn" onclick="openTxModal('deposit')" style="margin:0;background:linear-gradient(90deg,#00d2a0,#059669);">
+<i class="fa-solid fa-plus-circle"></i> Deposit
+            </button>
+<button class="save-btn" onclick="openTxModal('withdraw')" style="margin:0;background:linear-gradient(90deg,#f59e0b,#d97706);color:#090d16;">
+<i class="fa-solid fa-minus-circle"></i> Withdraw
+            </button>
+</div>
+<div id="wallet-balance-panel">
+<div class="wallet-box">
+<span>Main Wallet (ብር)</span>
+<span class="amount" id="main-wallet">0</span>
+</div>
+
+</div>
+
+<div id="my-tx"></div></div>
+<!-- ==================== PROFILE TAB ==================== -->
+<div class="tab-content" id="tab-profile">
+<div class="profile-top">
+<div class="avatar-circle">
+<i class="fa-regular fa-user"></i>
+</div>
+<div class="profile-name" id="profile-name-display">Guest Player <span>💯</span></div>
+<div class="profile-sub" id="profile-handle-display">Telegram Connected Account</div>
+</div>
+<div class="profile-grid">
+<div class="profile-card">
+<div class="profile-card-header" style="color:#3b82f6;">
+<i class="fa-solid fa-wallet"></i> Main Wallet
+                </div>
+<h3 id="profile-main-wallet">0</h3>
+</div>
+
+<div class="profile-card">
+<div class="profile-card-header" style="color:#a855f7;">
+<i class="fa-solid fa-trophy"></i> Games Won
+                </div>
+<h3 id="profile-games-won">0</h3>
+</div>
+
+<div class="profile-card">
+<div class="profile-card-header" style="color:#a855f7;">
+<i class="fa-solid fa-arrow-trend-up"></i> Total Earning
+                </div>
+<h3 id="profile-earning">0</h3>
+</div>
+</div>
+
+<div class="settings-title">Settings</div>
+<div class="settings-item">
+<div class="settings-left">
+<i class="fa-solid fa-volume-high" style="color:#9baec8;"></i>
+<span>Sound</span>
+</div>
+<label class="switch">
+<input checked="" id="voice-toggle-checkbox" onchange="sound=this.checked" type="checkbox"/>
+<span class="slider"></span>
+</label>
+</div>
+<div style="margin:20px"><button class="save-btn" id="admin-btn" onclick="openAdmin()" style="display:none">Admin Panel</button></div></div>
+<!-- ==================== ADMIN TAB (DEDICATED) ==================== -->
+<div class="tab-content" id="tab-admin"><div class="page-title">Admin Panel</div><div class="data-logger-card" style="display:block"><h3>Payment Account</h3>
+<div class="form-group"><select id="acc-method"><option value="telebirr">Telebirr</option><option value="cbe">CBE</option></select></div>
+<div class="form-group"><input id="acc-holder" placeholder="የአካውንት ስም"/></div><div class="form-group"><input id="acc-number" placeholder="ስልክ / አካውንት ቁጥር"/></div>
+<button class="save-btn" onclick="saveAccount()">Save</button></div><div class="section-subtitle">Deposit / Withdraw Requests</div><div id="admin-list"></div></div>
+<!-- Telegram Share Account Modal -->
+<div class="action-modal" id="auth-modal">
+<div class="action-modal-box" style="text-align:center;">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+<h3 style="margin:0;color:#2aabee;"><i class="fa-brands fa-telegram"></i> ቴሌግራም አካውንት</h3>
+<button class="auth-pill-btn" onclick="closeAuthModal()" type="button">Close</button>
+</div>
+<div style="font-size:48px;color:#2aabee;margin:10px 0 12px;">
+<i class="fa-brands fa-telegram"></i>
+</div>
+<p style="font-size:14px;color:#e2e8f0;margin-bottom:16px;line-height:1.5;">
+                Wallet ለመክፈት እና ወደ ቦቱ ለመላክ <strong>የቴሌግራም ስልክ ቁጥርዎን እና አካውንትዎን ሼር ያድርጉ</strong>።
+            </p>
+<button class="save-btn" onclick="shareTelegramAccount()" style="background:linear-gradient(90deg,#2aabee,#229ed9);font-size:15px;" type="button">
+<i class="fa-brands fa-telegram"></i> ቴሌግራም አካውንት ሼር አድርጉ
+            </button>
+<div id="tg-share-status" style="font-size:12px;color:#9baec8;margin-top:10px;"></div>
+</div>
+</div>
+<!-- Held Cartela Preview Modal -->
+
+<!-- PIN Modal -->
+
+<!-- Deposit / Withdraw Modal -->
+<div class="action-modal" id="tx-modal">
+<div class="action-modal-box">
+<h3 id="tx-modal-title">Deposit</h3>
+<div class="form-group">
+<label>የአካውንት ዓይነት (Account Type)</label>
+<select id="tx-method" onchange="showAccount()">
+<option value="telebirr">Telebirr (ቴሌብር)</option>
+<option value="cbe">CBE (ሲቢኢ)</option>
+</select>
+</div><p id="pay-info" style="color:#00d2a0;font-size:13px;margin-bottom:10px"></p>
+<div class="form-group">
+<label id="tx-ref-label">አካውንት (Account / Phone)</label>
+<input id="tx-ref" placeholder="09... or CBE account" type="text"/>
+</div>
+<div class="form-group">
+<label>የብር መጠን (Amount - ETB)</label>
+<input id="tx-amount" min="10" placeholder="e.g. 100" type="number"/>
+</div>
+<button class="save-btn" onclick="submitTxRequest()">Submit</button>
+<button class="secondary-btn" onclick="closeTxModal()">Cancel</button>
+</div>
+</div>
+<!-- Mini Toast -->
+<div class="mini-toast" id="mini-toast"></div>
+<!-- ==================== BINGO MODAL ==================== -->
+<div class="modal" id="bingo-modal">
+<div class="modal-content" style="max-width:420px;padding:18px;">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+<h2 id="modal-title" style="margin:0;font-size:19px;">Abat Bingo Live</h2>
+<span id="modal-stake" style="font-size:12px;color:#00d2a0;font-weight:700;">Stake: 10 ETB</span>
+</div>
+<!-- PHASE 1: 30s CARTELA SELECTION LOBBY -->
+<div class="lobby-box" id="bingo-lobby-phase">
+<div class="lobby-timer-wrap">
+<div class="lobby-timer-meta">
+<div class="t-title" id="lobby-pick-title">ካርቴላ ይምረጡ</div>
+<div class="t-sub">ጨዋታው ከመጀመሩ በፊት ካርቴላዎን ይምረጡ</div>
+</div>
+<div class="lobby-timer-ring">
+<span id="lobby-countdown-text">00:30</span>
+</div>
+</div>
+<div class="cartela-range-tabs" id="cartela-range-tabs">
+<button class="cartela-range-btn active" onclick="setCartelaRange(1, this)" type="button">1</button>
+<button class="cartela-range-btn" onclick="setCartelaRange(101, this)" type="button">101</button>
+<button class="cartela-range-btn" onclick="setCartelaRange(201, this)" type="button">201</button>
+<button class="cartela-range-btn" onclick="setCartelaRange(301, this)" type="button">301</button>
+<button class="cartela-range-btn" onclick="setCartelaRange(401, this)" type="button">401</button>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+<span id="held-cartelas-count" style="font-size:12px;color:#34d399;font-weight:700;">የያዙት ካርቴላ: #1</span>
+<button class="bingo-mini-btn" onclick="randomLobbyCartela()" type="button">Random</button>
+</div>
+<div class="held-cartelas-bar" id="held-cartelas-chips"></div>
+<div class="cartela-tile-grid" id="lobby-quick-chips" style="margin-top:8px;"></div>
+
+
+</div>
+<!-- PHASE 2: LIVE SHARED GAME -->
+<div id="bingo-live-phase" style="display:none;">
+<div class="live-top-bar">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0;">
+<div class="bingo-ball" id="ball-number" style="margin:0;width:54px;height:54px;font-size:20px;border:3px solid #f5a623;">--</div>
+<div style="flex:1;text-align:left;">
+<div id="modal-status" style="margin:0;font-size:12.5px;color:#e2e8f0;font-weight:700;">Drawing numbers...</div>
+<div id="modal-prize-info" style="font-size:11px;color:#fbbf24;margin-top:2px;">Prize Pool: 0 ETB · Called: 0/36</div>
+</div>
+</div>
+<div class="called-bottom-panel" style="margin-top:4px;margin-bottom:0;padding:6px 8px;">
+<div class="called-bottom-label" style="margin-bottom:3px;font-size:10.5px;">
+<span>የወጡ ቁጥሮች</span>
+<span id="called-count-badge" style="color:#00d2a0;">0/36</span>
+</div>
+<div class="bingo-called-strip" id="called-numbers-strip" style="margin:0;min-height:18px;justify-content:flex-start;"></div>
+</div>
+</div>
+<div class="no-cartela-notice" id="no-cartela-live-notice" style="display:none;">
+                    ካርቴላ አልተመረጠም — በዚህ ዙር የቢንጎ ካርታ አይታይም
+                </div>
+<div class="bingo-board-wrap" id="live-boards-wrap">
+<div class="bingo-board-head">
+<span id="live-cartela-label" style="font-size:12.5px;color:#fbbf24;font-weight:700;">Cartela #1</span>
+
+</div>
+<div class="multi-cartelas-wrap" id="multi-cartelas-container"></div>
+</div>
+</div>
+<!-- PHASE 3: SHARED END-OF-ROUND WINNER SCREEN -->
+<div class="winner-banner" id="bingo-winner-phase" style="display:none;">
+<h3 id="winner-banner-title">ጨዋታው አልቋል — አሸናፊ</h3>
+<div id="winner-banner-details" style="font-size:13.5px;color:#fff;font-weight:700;margin-bottom:6px;"></div>
+<div id="winner-banner-sub" style="font-size:12px;color:#cbd5e1;"></div>
+</div>
+<div class="bingo-actions-row">
+
+<button class="close-modal-btn" onclick="closeGame()" style="width:auto;padding:12px 16px;" type="button">Leave</button>
+</div>
+</div>
+</div>
+<!-- ==================== BOTTOM NAVIGATION ==================== -->
+<div class="bottom-nav">
+<div class="nav-item active" onclick="switchTab('game', this)">
+<i class="fa-solid fa-gamepad"></i>
+<span>Game</span>
+</div>
+<div class="nav-item" onclick="switchTab('history', this)">
+<i class="fa-solid fa-clock-rotate-left"></i>
+<span>History</span>
+</div>
+<div class="nav-item" onclick="switchTab('wallet', this)">
+<i class="fa-solid fa-wallet"></i>
+<span>Wallet</span>
+</div>
+<div class="nav-item" onclick="switchTab('profile', this)">
+<i class="fa-regular fa-user"></i>
+<span>Profile</span>
+</div>
+</div>
+
+<script>const API='https://ounzhhtggttoymlfytmy.supabase.co/functions/v1/bingo';
+const tg=window.Telegram.WebApp;tg.ready();tg.expand();
+const $=id=>document.getElementById(id);
+let stake=10,range=1,sound=true,S=null,last=0,open=false;
+const ERR={closed:'ዙሩ ጀምሯል',taken:'ካርቴላው ተይዟል',max:'ከ4 በላይ አይቻልም',points:'በቂ ብር የለዎትም',locked:'ቆጠራ ስለጀመረ መሰረዝ አይቻልም'};
+function toast(m){const t=$('mini-toast');t.textContent=m;t.classList.add('show');clearTimeout(t.x);t.x=setTimeout(()=>t.classList.remove('show'),2200)}
+function el(tag,cls,text){const e=document.createElement(tag);e.className=cls||'';if(text!==undefined)e.textContent=text;return e}
+const L=n=>'BINGO'[Math.floor((n-1)/15)];
+function speak(n){
+ if(!sound||!window.speechSynthesis)return;
+ const o=['','አንድ','ሁለት','ሶስት','አራት','አምስት','ስድስት','ሰባት','ስምንት','ዘጠኝ'],t=['','አስር','ሃያ','ሰላሳ','አርባ','ሃምሳ','ስድሳ','ሰባ'];
+ const w=n<10?o[n]:n>10&&n<20?'አስራ '+o[n-10]:t[Math.floor(n/10)]+' '+o[n%10];
+ const u=new SpeechSynthesisUtterance(L(n)+' '+w);u.lang='am-ET';speechSynthesis.cancel();speechSynthesis.speak(u);
+}
+function card(title,nums,called){
+ const c=el('div','multi-cartela-card');c.append(el('div','winner-card-head',title));
+ const h=el('div','bingo-letters');[...'BINGO'].forEach(x=>h.append(el('div','',x)));
+ const g=el('div','bingo-grid');
+ nums.forEach(n=>g.append(el('div','bingo-cell'+(n===0?' free':'')+(n===0||called.includes(n)?' marked':''),n||'FREE')));
+ c.append(h,g);return c;
+}
+async function act(extra={}){
+ const want=stake;
+ try{
+  const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:tg.initData,stake,...extra})});
+  const d=await r.json();
+  if(d.error){if(d.error==='auth')$('wallet-phone-display').textContent='በቴሌግራም ቦቱ ይክፈቱ';toast(d.error==='auth'?'በቴሌግራም ቦቱ በኩል ይክፈቱ':ERR[d.error]||'ስህተት ተፈጥሯል');return}
+  if(want===stake){S=d;render()}
+ }catch(e){toast('ግንኙነት የለም')}
+}
+function render(){
+ const {me,phase,called,mine,history}=S,reg=!!me.phone;
+ $('header-auth-btn').textContent=reg?me.name:'Share Telegram';
+ if(reg)$('auth-modal').classList.remove('active');
+ $('wallet-phone-display').textContent=me.phone||'Not Registered';
+ $('main-wallet').textContent=$('profile-main-wallet').textContent=me.points;
+ $('profile-name-display').textContent=me.name;
+ $('profile-games-won').textContent=me.won;
+ $('profile-earning').textContent=history.reduce((a,g)=>a+g.prize,0);
+ $('active-players-count').textContent=S.players;
+ $('total-games-count').textContent=history.length;
+ $('history-list').replaceChildren(...(history.length?history.map(g=>{
+  const c=el('div','game-card'),top=el('div','game-card-top'),left=el('div');
+  left.append(el('div','game-id','Game #'+g.id),el('div','game-date',g.date));
+  top.append(left,el('div',g.prize?'status-win':'status-lost',g.prize?'Won':'Lost'));
+  const row=el('div','game-stats-row');
+  [['Stake',g.stake],['Cards',g.cards],['Prize',g.prize],['Winners',g.winners]].forEach(([k,v])=>{const s=el('div','stat-col');s.append(el('span','',k),el('strong','',v));row.append(s)});
+  c.append(top,row);return c}):[el('div','empty-tx-box','ገና የተጫወቱት ጨዋታ የለም።')]));
+ if(!open)return;
+ const lobby=phase==='waiting'||phase==='countdown',held=mine.map(c=>c.c);
+ $('bingo-lobby-phase').style.display=lobby?'block':'none';
+ $('bingo-live-phase').style.display=phase==='live'?'block':'none';
+ $('bingo-winner-phase').style.display=phase==='ended'?'block':'none';
+ document.querySelector('#bingo-modal .modal-content').classList.toggle('live-mode',phase==='live');
+ $('modal-title').textContent='Abat Bingo · '+stake;
+ $('modal-stake').textContent=`Pool: ${S.pool} · ተጫዋች: ${S.players}`;
+ $('lobby-countdown-text').textContent=phase==='countdown'?'00:'+String(S.seconds).padStart(2,'0'):'--';
+ $('lobby-pick-title').textContent=phase==='countdown'?'ካርቴላ ይምረጡ':'ሌላ ተጫዋች እየተጠበቀ ነው';
+ $('held-cartelas-count').textContent=`የያዙት ካርቴላ (${held.length}/4)`;
+ $('held-cartelas-chips').replaceChildren(...mine.map(c=>card('#'+c.c,c.nums,[])));
+ $('lobby-quick-chips').replaceChildren(...Array.from({length:100},(_,i)=>{
+  const n=range+i,b=el('button','cartela-tile-btn'+(held.includes(n)?' selected':''),n);
+  if(S.taken.includes(n)&&!held.includes(n))b.style.opacity=.3;
+  b.onclick=()=>act({action:'join',cartela:n});return b}));
+ const n=called[called.length-1];
+ $('ball-number').textContent=n?L(n)+'-'+n:'--';
+ $('modal-status').textContent='ቁጥሮች እየወጡ ነው';
+ $('modal-prize-info').textContent=`Pool: ${S.pool} ብር · Called: ${called.length}`;
+ $('called-count-badge').textContent=called.length;
+ $('called-numbers-strip').replaceChildren(...called.slice(-8).reverse().map(x=>el('span','called-chip',L(x)+'-'+x)));
+ $('multi-cartelas-container').className='multi-cartelas-wrap'+(held.length===1?' single-card':'');
+ $('multi-cartelas-container').replaceChildren(...mine.map(c=>card('Cartela #'+c.c,c.nums,called)));
+ $('no-cartela-live-notice').style.display=mine.length?'none':'block';
+ $('live-boards-wrap').style.display=mine.length?'block':'none';
+ if(phase==='live'&&n!==last){last=n;speak(n)}
+ if(phase==='ended'){
+  $('winner-banner-title').textContent='🏆 አሸናፊ';
+  $('winner-banner-details').replaceChildren(...S.winners.map(w=>card(`${w.name} · #${w.cartela}`,w.nums,called)));
+  $('winner-banner-sub').textContent=`ሽልማት: ${S.prize} ብር · በ ${called.length} ቁጥር`;
+ }
+}
+function startGame(s){
+ if(!S||!S.me.phone){$('auth-modal').classList.add('active');return}
+ stake=s;open=true;$('bingo-modal').classList.add('active');act();
+}
+function closeGame(){open=false;$('bingo-modal').classList.remove('active');window.speechSynthesis&&speechSynthesis.cancel()}
+function switchTab(name,item){
+ document.querySelectorAll('.tab-content').forEach(t=>t.classList.toggle('active',t.id==='tab-'+name));
+ document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active',n===item));
+}
+function setCartelaRange(n,btn){range=n;document.querySelectorAll('.cartela-range-btn').forEach(b=>b.classList.toggle('active',b===btn));S&&render()}
+function randomLobbyCartela(){
+ const free=Array.from({length:600},(_,i)=>i+1).filter(n=>!S.taken.includes(n));
+ act({action:'join',cartela:free[Math.floor(Math.random()*free.length)]});
+}
+function openProfileAuth(){if(!S||!S.me.phone)$('auth-modal').classList.add('active')}
+function closeAuthModal(){$('auth-modal').classList.remove('active')}
+function shareTelegramAccount(){tg.requestContact(ok=>{$('tg-share-status').textContent=ok?'ተልኳል፤ በማረጋገጥ ላይ...':'አልተጋራም፤ እንደገና ይሞክሩ'})}
+act();setInterval(act,1500);
+let W=null,txType='deposit';
+const AM={accepted:'ጸድቋል',rejected:'ተከልክሏል',pending:'በመጠባበቅ ላይ',deposit:'Deposit',withdraw:'Withdraw',telebirr:'Telebirr',cbe:'CBE'};
+const WERR={register:'መጀመሪያ ስልክዎን ያጋሩ',bad:'መረጃውን በትክክል ይሙሉ',points:'በቂ ብር የለዎትም',forbidden:'አድሚን አይደሉም',done:'አስቀድሞ ተወስኗል'};
+async function wallet(data={}){
+ try{
+  const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:tg.initData,action:'wallet',data})});
+  const d=await r.json();
+  if(d.error){if(data.op)toast(WERR[d.error]||(d.error.includes('bingo_tx_ref_once')?'ይህ ማጣቀሻ ቁጥር ጥቅም ላይ ውሏል':'መረጃውን በትክክል ይሙሉ'));return false}
+  W=d;renderWallet();act();return true;
+ }catch(e){toast('ግንኙነት የለም');return false}
+}
+function txCard(t,title){const c=el('div','game-card');c.append(el('div','game-id',`${AM[t.type]} · ${t.amount} ብር`),el('div','game-date',title||`${AM[t.method]} · ${t.ref} · ${AM[t.status]}`));return c}
+function renderWallet(){
+ $('admin-btn').style.display=W.admin?'block':'none';
+ $('my-tx').replaceChildren(...W.tx.map(t=>txCard(t)));
+ if(!W.admin)return;
+ $('admin-list').replaceChildren(...(W.pending.length?W.pending.map(t=>{
+  const c=txCard(t,`${t.name} · ${t.phone} · ${AM[t.method]} · ${t.ref}`),row=el('div');row.style.cssText='display:flex;gap:8px;margin-top:8px';
+  [['Accept',true],['Reject',false]].forEach(([label,accept])=>{const b=el('button','auth-pill-btn',label);b.onclick=()=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent=label+' ✓?';return}wallet({op:'decide',id:t.id,accept})};row.append(b)});
+  c.append(row);return c}):[el('div','empty-tx-box','ጥያቄ የለም')]));
+}
+function showAccount(){
+ const m=$('tx-method').value,a=W&&W.accounts.find(x=>x.method===m);
+ $('pay-info').textContent=txType==='deposit'?(a?`ብሩን ወደዚህ ይላኩ፦ ${a.number} (${a.holder})፤ ከዚያ የማጣቀሻ ቁጥሩን ያስገቡ`:'አካውንት ገና አልተመዘገበም'):'';
+}
+async function openTxModal(type){
+ if(!S||!S.me.phone){$('auth-modal').classList.add('active');return}
+ txType=type;await wallet();
+ $('tx-modal-title').textContent=AM[type];
+ $('tx-ref-label').textContent=type==='deposit'?'የማጣቀሻ ቁጥር (Transaction No.)':'ብሩ የሚላክበት ስልክ / አካውንት';
+ $('tx-ref').placeholder='';$('tx-ref').value=$('tx-amount').value='';
+ $('tx-modal').classList.add('active');showAccount();
+}
+function closeTxModal(){$('tx-modal').classList.remove('active')}
+async function submitTxRequest(){
+ if(await wallet({op:'request',type:txType,method:$('tx-method').value,ref:$('tx-ref').value,amount:Math.floor(Number($('tx-amount').value))||0})){closeTxModal();toast('ጥያቄዎ ተልኳል')}
+}
+function openAdmin(){switchTab('admin');wallet()}
+async function saveAccount(){
+ const holder=$('acc-holder').value.trim(),number=$('acc-number').value.trim();
+ if(!holder||!number)return toast('ሁለቱንም ይሙሉ');
+ if(await wallet({op:'account',method:$('acc-method').value,holder,number}))toast('ተቀምጧል');
+}
+wallet();setInterval(()=>{if(!document.hidden)wallet()},10000);
+</script></body>
+</html>
