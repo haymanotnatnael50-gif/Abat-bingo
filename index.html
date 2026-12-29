@@ -1450,7 +1450,20 @@
 </div>
 
 <script>const API='https://ounzhhtggttoymlfytmy.supabase.co/functions/v1/bingo';
-const tg=window.Telegram.WebApp;tg.ready();tg.expand();
+const tg=window.Telegram?.WebApp || {
+  initData:'',
+  initDataUnsafe:{},
+  ready(){},
+  expand(){},
+  requestContact(callback){
+    if(callback) callback(false);
+  },
+  openTelegramLink(url){
+    window.open(url,'_blank','noopener,noreferrer');
+  }
+};
+if(typeof tg.ready==='function')tg.ready();
+if(typeof tg.expand==='function')tg.expand();
 const $=id=>document.getElementById(id);
 let stake=10,range=1,sound=true,S=null,last=0,open=false;
 const ERR={closed:'ዙሩ ጀምሯል',taken:'ካርቴላው ተይዟል',max:'ከ4 በላይ አይቻልም',points:'በቂ ብር የለዎትም',locked:'ቆጠራ ስለጀመረ መሰረዝ አይቻልም'};
@@ -1607,7 +1620,7 @@ function invite(){
  if(!id)return toast('በቴሌግራም ቦቱ በኩል ይክፈቱ');
  tg.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent('https://t.me/abat_bingo_bot?start=ref_'+id));
 }
-if(new URLSearchParams(location.search).get('tab')==='wallet')switchTab('wallet',document.querySelector('[onclick*="\\'wallet\\'"]'));
+if(new URLSearchParams(location.search).get('tab')==='wallet')switchTab('wallet',document.querySelectorAll('.nav-item')[2]);
 let taps=0,tapAt=0;
 $('brand').addEventListener('click',()=>{
  const now=Date.now();taps=now-tapAt<1500?taps+1:1;tapAt=now;
