@@ -1168,7 +1168,7 @@
 <!-- Top Bar -->
 <div class="app-header">
 <div class="left-close"><i class="fa-solid fa-xmark"></i></div>
-<div class="title" id="header-brand-title" style="cursor:pointer;user-select:none;">Abat Bingo</div>
+<div class="title" id="brand" style="cursor:pointer;user-select:none;">Abat Bingo</div>
 <div class="right-icons">
 <button class="auth-pill-btn" id="header-auth-btn" onclick="openProfileAuth()"><i class="fa-brands fa-telegram"></i> Share Telegram</button>
 <i class="fa-solid fa-ellipsis-vertical"></i>
@@ -1181,7 +1181,7 @@
 <div class="brand-logo" id="home-brand-logo">A</div>
 <div class="brand-name" id="home-brand-name">Abat Bingo</div>
 </div>
-<button class="rules-btn" onclick="toast('2+ ተጫዋች ሲኖር ይጀምራል · መስመር ቀድሞ የሞላ ያሸንፋል · ሽልማት 80%')">
+<button class="rules-btn" onclick="toast('መስመር ቀድሞ የሞላ ያሸንፋል · ደራሽ 80% · ብቻዎን ከሆኑ 100%')">
 <i class="fa-regular fa-circle-question"></i> Rules
             </button>
 </div>
@@ -1199,10 +1199,7 @@
 <i class="fa-solid fa-play"></i> Play 20
             </button>
 </div>
-<div class="stats-card">
-<h2 id="active-players-count">0</h2>
-<p>በዚህ ዙር ያሉ ተጫዋቾች</p>
-</div>
+
 </div>
 <!-- ==================== HISTORY TAB ==================== -->
 <div class="tab-content" id="tab-history">
@@ -1294,12 +1291,12 @@
 <span class="slider"></span>
 </label>
 </div>
-<div style="margin:20px"><button class="save-btn" id="admin-btn" onclick="openAdmin()" style="display:none">Admin Panel</button></div></div>
+<div style="margin:20px"><button class="save-btn" id="admin-btn" onclick="openAdmin()" style="display:none">Admin Panel</button></div><div style="margin:20px"><button class="save-btn" onclick="invite()">👥 ጓደኛ ይጋብዙ</button></div></div>
 <!-- ==================== ADMIN TAB (DEDICATED) ==================== -->
-<div class="tab-content" id="tab-admin"><div class="page-title">Admin Panel</div><div class="data-logger-card" style="display:block"><h3>Payment Account</h3>
+<div class="tab-content" id="tab-admin"><div class="page-title">Admin Panel</div><div class="data-logger-card" style="display:block"><h3>Brand / App Name</h3><div class="form-group"><input id="acc-brand" placeholder="Abat Bingo"/></div><button class="save-btn" onclick="saveBrand()">Update Name</button></div><div class="data-logger-card" style="display:block"><h3>Payment Accounts</h3><div id="admin-banks-chips"></div>
 <div class="form-group"><select id="acc-method"><option value="telebirr">Telebirr</option><option value="cbe">CBE</option></select></div>
 <div class="form-group"><input id="acc-holder" placeholder="የአካውንት ስም"/></div><div class="form-group"><input id="acc-number" placeholder="ስልክ / አካውንት ቁጥር"/></div>
-<button class="save-btn" onclick="saveAccount()">Save</button></div><div class="section-subtitle">Deposit / Withdraw Requests</div><div id="admin-list"></div></div>
+<button class="save-btn" onclick="saveAccount()">Save</button></div><div class="section-subtitle">Deposit / Withdraw Requests</div><button class="auth-pill-btn" onclick="clearTx(this)">Clear</button><div id="admin-list"></div><button class="save-btn" onclick="switchTab('profile')">Exit</button></div>
 <!-- Telegram Share Account Modal -->
 <div class="action-modal" id="auth-modal">
 <div class="action-modal-box" style="text-align:center;">
@@ -1479,10 +1476,9 @@ function render(){
  if(reg)$('auth-modal').classList.remove('active');
  $('wallet-phone-display').textContent=me.phone||'Not Registered';
  $('main-wallet').textContent=$('profile-main-wallet').textContent=me.points;
- $('profile-name-display').textContent=me.name;
+ $('profile-name-display').textContent=me.phone?me.name+' · '+me.phone:me.name;
  $('profile-games-won').textContent=me.won;
  $('profile-earning').textContent=history.reduce((a,g)=>a+g.prize,0);
- $('active-players-count').textContent=S.players;
  $('total-games-count').textContent=history.length;
  $('history-list').replaceChildren(...(history.length?history.map(g=>{
   const c=el('div','game-card'),top=el('div','game-card-top'),left=el('div');
@@ -1498,9 +1494,9 @@ function render(){
  $('bingo-winner-phase').style.display=phase==='ended'?'block':'none';
  document.querySelector('#bingo-modal .modal-content').classList.toggle('live-mode',phase==='live');
  $('modal-title').textContent='Abat Bingo · '+stake;
- $('modal-stake').textContent=`Pool: ${S.pool} · ተጫዋች: ${S.players}`;
+ $('modal-stake').textContent=`ደራሽ: ${S.derash} ብር`;
  $('lobby-countdown-text').textContent=phase==='countdown'?'00:'+String(S.seconds).padStart(2,'0'):'--';
- $('lobby-pick-title').textContent=phase==='countdown'?'ካርቴላ ይምረጡ':'ሌላ ተጫዋች እየተጠበቀ ነው';
+ $('lobby-pick-title').textContent=`ካርቴላ ይምረጡ · ደራሽ: ${S.derash} ብር`;
  $('held-cartelas-count').textContent=`የያዙት ካርቴላ (${held.length}/4)`;
  $('held-cartelas-chips').replaceChildren(...mine.map(c=>card('#'+c.c,c.nums,[])));
  $('lobby-quick-chips').replaceChildren(...Array.from({length:100},(_,i)=>{
@@ -1510,7 +1506,7 @@ function render(){
  const n=called[called.length-1];
  $('ball-number').textContent=n?L(n)+'-'+n:'--';
  $('modal-status').textContent='ቁጥሮች እየወጡ ነው';
- $('modal-prize-info').textContent=`Pool: ${S.pool} ብር · Called: ${called.length}`;
+ $('modal-prize-info').textContent=`ደራሽ: ${S.derash} ብር · Called: ${called.length}`;
  $('called-count-badge').textContent=called.length;
  $('called-numbers-strip').replaceChildren(...called.slice(-8).reverse().map(x=>el('span','called-chip',L(x)+'-'+x)));
  $('multi-cartelas-container').className='multi-cartelas-wrap'+(held.length===1?' single-card':'');
@@ -1519,9 +1515,9 @@ function render(){
  $('live-boards-wrap').style.display=mine.length?'block':'none';
  if(phase==='live'&&n!==last){last=n;speak(n)}
  if(phase==='ended'){
-  $('winner-banner-title').textContent='🏆 አሸናፊ';
-  $('winner-banner-details').replaceChildren(...S.winners.map(w=>card(`${w.name} · #${w.cartela}`,w.nums,called)));
-  $('winner-banner-sub').textContent=`ሽልማት: ${S.prize} ብር · በ ${called.length} ቁጥር`;
+  $('winner-banner-title').textContent=S.winners?'🏆 አሸናፊ':'ዙሩ አልቋል';
+  $('winner-banner-details').replaceChildren(...(S.winners||[]).map(w=>card(`${w.name} · #${w.cartela}`,w.nums,called)));
+  $('winner-banner-sub').textContent=S.winners?`ደራሽ: ${S.prize} ብር · በ ${called.length} ቁጥር`:'ካርቴላ የያዘ አልነበረም፤ ቀጣዩ ዙር ይጀምራል';
  }
 }
 function startGame(s){
@@ -1555,12 +1551,14 @@ async function wallet(data={}){
 }
 function txCard(t,title){const c=el('div','game-card');c.append(el('div','game-id',`${AM[t.type]} · ${t.amount} ብር`),el('div','game-date',title||`${AM[t.method]} · ${t.ref} · ${AM[t.status]}`));return c}
 function renderWallet(){
+ if(W.brand){$('brand').textContent=W.brand;document.title=W.brand}
+ $('admin-banks-chips').replaceChildren(...W.accounts.map(a=>{const c=el('div','bank-chip',`${AM[a.method]} · ${a.holder} · ${a.number}`);c.onclick=()=>{$('acc-method').value=a.method;$('acc-holder').value=a.holder;$('acc-number').value=a.number};return c}));
  $('admin-btn').style.display=W.admin?'block':'none';
  $('my-tx').replaceChildren(...W.tx.map(t=>txCard(t)));
  if(!W.admin)return;
- $('admin-list').replaceChildren(...(W.pending.length?W.pending.map(t=>{
-  const c=txCard(t,`${t.name} · ${t.phone} · ${AM[t.method]} · ${t.ref}`),row=el('div');row.style.cssText='display:flex;gap:8px;margin-top:8px';
-  [['Accept',true],['Reject',false]].forEach(([label,accept])=>{const b=el('button','auth-pill-btn',label);b.onclick=()=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent=label+' ✓?';return}wallet({op:'decide',id:t.id,accept})};row.append(b)});
+ $('admin-list').replaceChildren(...(W.requests.length?W.requests.map(t=>{
+  const c=txCard(t,`${t.name} · ${t.phone} · ${AM[t.method]} · ${t.ref} · ${AM[t.status]}`),row=el('div');row.style.cssText='display:flex;gap:8px;margin-top:8px';
+  (t.status==='pending'?[['Accept',true],['Reject',false]]:[]).forEach(([label,accept])=>{const b=el('button','auth-pill-btn',label);b.onclick=()=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent=label+' ✓?';return}wallet({op:'decide',id:t.id,accept})};row.append(b)});
   c.append(row);return c}):[el('div','empty-tx-box','ጥያቄ የለም')]));
 }
 function showAccount(){
@@ -1586,5 +1584,15 @@ async function saveAccount(){
  if(await wallet({op:'account',method:$('acc-method').value,holder,number}))toast('ተቀምጧል');
 }
 wallet();setInterval(()=>{if(!document.hidden)wallet()},10000);
+async function saveBrand(){const name=$('acc-brand').value.trim();if(name&&await wallet({op:'brand',name}))toast('ተቀምጧል')}
+let cl=0;async function clearTx(btn){if(!cl){cl=1;btn.textContent='Clear ✓?';return}cl=0;btn.textContent='Clear';await wallet({op:'clear'})}
+let asked=false;setInterval(()=>{if(!asked&&S){asked=true;if(!S.me.phone)$('auth-modal').classList.add('active')}},500);
+function invite(){
+ const id=tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.id;
+ if(!id)return toast('በቴሌግራም ቦቱ በኩል ይክፈቱ');
+ tg.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent('https://t.me/abat_bingo_bot?start=ref_'+id));
+}
+if(new URLSearchParams(location.search).get('tab')==='wallet')switchTab('wallet',document.querySelector('[onclick*="\'wallet\'"]'));
 </script></body>
 </html>
+
