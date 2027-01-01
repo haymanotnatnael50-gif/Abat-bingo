@@ -1312,7 +1312,7 @@ body{background:#bfa3cf!important;color:#5a0070!important}
 <div class="modal-content" style="max-width:420px;padding:18px;">
 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
 <h2 id="modal-title" style="margin:0;font-size:19px;">Abat Bingo Live</h2>
-<span id="modal-stake" style="font-size:12px;color:#00d2a0;font-weight:700;">Stake: 10 ETB</span>
+<span id="modal-stake" style="font-size:12px;color:#00d2a0;font-weight:700;">Stake: 50 ETB</span>
 </div>
 <!-- PHASE 1: 30s CARTELA SELECTION LOBBY -->
 <div class="lobby-box" id="bingo-lobby-phase">
@@ -1449,7 +1449,7 @@ function render(){
  $('bingo-live-phase').style.display=phase==='live'?'block':'none';
  $('bingo-winner-phase').style.display=phase==='ended'?'block':'none';
  document.querySelector('#bingo-modal .modal-content').classList.toggle('live-mode',phase==='live');
- $('modal-title').textContent=$('brand').textContent+' · '+stake+(stake===10?' № '+curRoom:'');
+ $('modal-title').textContent=$('brand').textContent+' · '+stake+' ብር';
  $('modal-stake').textContent=`ደራሽ: ${S.derash} ብር`;
  $('lobby-countdown-text').textContent=phase==='countdown'?'00:'+String(S.seconds).padStart(2,'0'):'--';
  $('lobby-pick-title').textContent=`ካርቴላ ይምረጡ · ደራሽ: ${S.derash} ብር`;
@@ -1638,7 +1638,6 @@ function toggleBal(){hide=!hide;S&&render()}
 function toggleSound(b){sound=!sound;b.textContent=sound?'ON':'OFF'}
 function walletView(h){$('w-bal').style.display=h?'none':'block';$('my-tx').style.display=h?'block':'none';$('w-t1').className=h?'':'on';$('w-t2').className=h?'on':''}
 async function playRoom(s,room){
- if(s===10&&S&&S.me.phone&&!await wallet({op:'room',room}))return;
  entered=true;wonRound=0;stake=s;curRoom=room;ready=false;last=0;
  $('bingo-lobby-phase').style.display=$('bingo-live-phase').style.display=$('bingo-winner-phase').style.display='none';
  startGame(s);
